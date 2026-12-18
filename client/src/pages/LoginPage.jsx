@@ -1,0 +1,11 @@
+import { Link, useNavigate } from 'react-router-dom'
+import { useForm } from 'react-hook-form'
+import { z } from 'zod'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { BriefcaseBusiness } from 'lucide-react'
+import { useState } from 'react'
+import useAuth from '../hooks/useAuth.js'
+import { apiMessage } from '../services/api.js'
+const schema = z.object({ email: z.string().email('Enter a valid email address'), password: z.string().min(1, 'Password is required') })
+export default function LoginPage() { const { login } = useAuth(); const navigate = useNavigate(); const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({ resolver: zodResolver(schema) }); const [error, setError] = useState(''); const submit = async (values) => { try { setError(''); await login(values); navigate('/') } catch (err) { setError(apiMessage(err, 'Unable to sign in.')) } }; return <AuthFrame title="Welcome back" subtitle="Sign in to pick up your job search."><form onSubmit={handleSubmit(submit)} className="auth-form" noValidate>{error && <p className="form-error" role="alert">{error}</p>}<label className="field"><span>Email address</span><input type="email" autoComplete="email" {...register('email')} />{errors.email && <small>{errors.email.message}</small>}</label><label className="field"><span>Password</span><input type="password" autoComplete="current-password" {...register('password')} />{errors.password && <small>{errors.password.message}</small>}</label><button className="button button-block" disabled={isSubmitting}>{isSubmitting ? 'Signing in…' : 'Sign in'}</button></form><p className="auth-switch">New to JobTrack? <Link to="/register">Create an account</Link></p></AuthFrame> }
+function AuthFrame({ title, subtitle, children }) { return <main className="auth-layout"><section className="auth-card"><Link className="brand auth-brand" to="/login"><span>JT</span>JobTrack</Link><div className="auth-intro"><h1>{title}</h1><p>{subtitle}</p></div>{children}</section><aside className="auth-aside"><BriefcaseBusiness size={32} /><h2>A calmer job search starts here.</h2><p>Keep every opportunity, interview and follow-up in one focused workspace.</p></aside></main> }

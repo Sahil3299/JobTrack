@@ -1,0 +1,7 @@
+export const STATUSES = ['Applied', 'Under Review', 'Shortlisted', 'Interview Scheduled', 'Interview Completed', 'Offer Received', 'Rejected', 'Withdrawn']
+export const EMPLOYMENT_TYPES = ['Full-time', 'Internship', 'Part-time', 'Contract', 'Freelance']
+export const ARRANGEMENTS = ['Remote', 'Hybrid', 'On-site']
+export const PRIORITIES = ['Low', 'Medium', 'High']
+export const INTERVIEW_ROUNDS = ['HR', 'Technical', 'Coding', 'Managerial', 'Assignment', 'Final', 'Other']
+export const INTERVIEW_MODES = ['Online', 'In-person', 'Phone']
+export const INTERVIEW_STATUSES = ['Scheduled', 'Completed', 'Rescheduled', 'Cancelled']

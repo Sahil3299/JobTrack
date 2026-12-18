@@ -1,0 +1,12 @@
+import { useEffect, useState } from 'react'
+import FullCalendar from '@fullcalendar/react'
+import dayGridPlugin from '@fullcalendar/daygrid'
+import timeGridPlugin from '@fullcalendar/timegrid'
+import interactionPlugin from '@fullcalendar/interaction'
+import { useNavigate } from 'react-router-dom'
+import { listInterviews } from '../services/interview.service.js'
+import { listApplications } from '../services/application.service.js'
+import LoadingState from '../components/common/LoadingState.jsx'
+import ErrorState from '../components/common/ErrorState.jsx'
+import { apiMessage } from '../services/api.js'
+export default function CalendarPage() { const [events, setEvents] = useState(null); const [error, setError] = useState(''); const navigate = useNavigate(); const load = async () => { try { setError(''); const [interviews, applications] = await Promise.all([listInterviews(), listApplications({ limit: 100 })]); setEvents([...interviews.filter((item) => item.status !== 'Cancelled').map((item) => ({ id: `interview-${item._id}`, title: `${item.applicationId?.company || 'Interview'} · ${item.interviewRound}`, start: `${item.interviewDate.slice(0, 10)}T${item.startTime}`, end: `${item.interviewDate.slice(0, 10)}T${item.endTime}`, classNames: ['calendar-interview'], extendedProps: { path: '/interviews' } })), ...applications.applications.filter((item) => item.followUpDate).map((item) => ({ id: `followup-${item._id}`, title: `Follow up · ${item.company}`, start: item.followUpDate.slice(0, 10), allDay: true, classNames: ['calendar-followup'], extendedProps: { path: `/applications/${item._id}` } }))]) } catch (err) { setError(apiMessage(err, 'Could not load calendar events.')) } }; useEffect(() => { load() }, []); if (error) return <ErrorState message={error} retry={load} />; if (!events) return <LoadingState label="Loading your calendar…" />; return <><header className="page-header"><p className="eyebrow">YOUR SCHEDULE</p><h1>Calendar</h1><p>Interviews and follow-up dates from your real workspace.</p></header><section className="panel calendar-panel"><FullCalendar plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]} initialView="dayGridMonth" headerToolbar={{ left: 'prev,next today', center: 'title', right: 'dayGridMonth,timeGridWeek,timeGridDay' }} events={events} eventClick={(info) => navigate(info.event.extendedProps.path)} height="auto" /></section></> }

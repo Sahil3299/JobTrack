@@ -1,0 +1,22 @@
+const bcrypt = require('bcryptjs')
+const { matchedData } = require('express-validator')
+const User = require('../models/User')
+const ApiError = require('../utils/ApiError')
+const asyncHandler = require('../utils/asyncHandler')
+exports.profile = asyncHandler(async (req, res) => res.json({ success: true, data: { user: req.user.toSafeObject() } }))
+exports.updateProfile = asyncHandler(async (req, res) => {
+  const data = matchedData(req, { locations: ['body'] }); Object.assign(req.user, data); await req.user.save()
+  res.json({ success: true, data: { user: req.user.toSafeObject() }, message: 'Profile updated' })
+})
+exports.changePassword = asyncHandler(async (req, res) => {
+  const { currentPassword, newPassword } = matchedData(req, { locations: ['body'] })
+  const user = await User.findById(req.user._id).select('+passwordHash')
+  if (!(await bcrypt.compare(currentPassword, user.passwordHash))) throw new ApiError(400, 'Your current password is incorrect')
+  if (await bcrypt.compare(newPassword, user.passwordHash)) throw new ApiError(400, 'Choose a new password different from your current one')
+  user.passwordHash = await bcrypt.hash(newPassword, 12); await user.save()
+  res.json({ success: true, message: 'Password updated' })
+})
+exports.updatePreferences = asyncHandler(async (req, res) => {
+  const data = matchedData(req, { locations: ['body'] }); req.user.preferences = { ...req.user.preferences.toObject(), ...data }; await req.user.save()
+  res.json({ success: true, data: { user: req.user.toSafeObject() }, message: 'Preferences updated' })
+})

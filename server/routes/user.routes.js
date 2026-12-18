@@ -1,0 +1,11 @@
+const router = require('express').Router()
+const controller = require('../controllers/user.controller')
+const { requireAuth } = require('../middleware/auth.middleware')
+const validate = require('../middleware/validate.middleware')
+const rules = require('../validators/user.validator')
+router.use(requireAuth)
+router.get('/profile', controller.profile)
+router.put('/profile', rules.profileRules, validate, controller.updateProfile)
+router.put('/password', rules.passwordRules, validate, controller.changePassword)
+router.put('/preferences', rules.preferenceRules, validate, controller.updatePreferences)
+module.exports = router

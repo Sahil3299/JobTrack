@@ -1,0 +1,2 @@
+import Modal from './Modal.jsx'
+export default function ConfirmDialog({ title = 'Are you sure?', description, onCancel, onConfirm, busy }) { return <Modal title={title} onClose={onCancel}><p className="modal-copy">{description}</p><div className="form-actions"><button className="button button-secondary" onClick={onCancel}>Cancel</button><button className="button button-danger" onClick={onConfirm} disabled={busy}>{busy ? 'Deleting…' : 'Delete'}</button></div></Modal> }

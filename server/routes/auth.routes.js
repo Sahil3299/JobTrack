@@ -1,0 +1,11 @@
+const router = require('express').Router()
+const controller = require('../controllers/auth.controller')
+const validate = require('../middleware/validate.middleware')
+const { requireAuth, requireCsrf } = require('../middleware/auth.middleware')
+const { authLimiter } = require('../middleware/rateLimit.middleware')
+const rules = require('../validators/auth.validator')
+router.post('/register', authLimiter, rules.registerRules, validate, controller.register)
+router.post('/login', authLimiter, rules.loginRules, validate, controller.login)
+router.post('/logout', requireAuth, requireCsrf, controller.logout)
+router.get('/me', requireAuth, controller.me)
+module.exports = router

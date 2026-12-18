@@ -1,0 +1,1 @@
+export default function StatusBadge({ value, priority = false }) { return <span className={`badge badge-${String(value || '').toLowerCase().replaceAll(' ', '-')}${priority ? ' priority' : ''}`}>{value}</span> }
