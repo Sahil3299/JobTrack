@@ -21,7 +21,12 @@ exports.conversion = asyncHandler(async (req, res) => {
   res.json({ success: true, data: { completedInterviewApplications: count, offers, interviewToOfferRate: count ? Number(((offers / count) * 100).toFixed(1)) : null, sufficientData: count > 0 } })
 })
 exports.applications = asyncHandler(async (req, res) => {
-  const activities = await Activity.aggregate([{ $match: { userId: req.user._id, eventType: 'status_changed' } }, { $lookup: { from: 'applications', localField: 'applicationId', foreignField: '_id', as: 'application' } }, { $unwind: '$application' }, { $project: { days: { $dateDiff: { startDate: '$application.applicationDate', endDate: '$createdAt', unit: 'day' } } } }, { $match: { days: { $gte: 0 } } }, { $group: { _id: null, averageDays: { $avg: '$days' }, samples: { $sum: 1 } } }])
-  const result = activities[0]
-  res.json({ success: true, data: { averageDaysToStatusChange: result ? Number(result.averageDays.toFixed(1)) : null, samples: result?.samples || 0, sufficientData: Boolean(result) } })
+  const userId = req.user._id
+  const since = new Date(); since.setMonth(since.getMonth() - 11); since.setDate(1); since.setHours(0, 0, 0, 0)
+  const [timing, trends] = await Promise.all([
+    Activity.aggregate([{ $match: { userId, eventType: 'status_changed' } }, { $lookup: { from: 'applications', localField: 'applicationId', foreignField: '_id', as: 'application' } }, { $unwind: '$application' }, { $project: { days: { $dateDiff: { startDate: '$application.applicationDate', endDate: '$createdAt', unit: 'day' } } } }, { $match: { days: { $gte: 0 } } }, { $group: { _id: null, averageDays: { $avg: '$days' }, samples: { $sum: 1 } } }]),
+    Activity.aggregate([{ $match: { userId, eventType: 'status_changed', createdAt: { $gte: since } } }, { $group: { _id: { year: { $year: '$createdAt' }, month: { $month: '$createdAt' } }, offers: { $sum: { $cond: [{ $eq: ['$newValue', 'Offer Received'] }, 1, 0] } }, rejections: { $sum: { $cond: [{ $eq: ['$newValue', 'Rejected'] }, 1, 0] } } } }, { $sort: { '_id.year': 1, '_id.month': 1 } }, { $project: { _id: 0, name: { $dateToString: { format: '%b %Y', date: { $dateFromParts: { year: '$_id.year', month: '$_id.month' } } } }, offers: 1, rejections: 1 } }])
+  ])
+  const result = timing[0]
+  res.json({ success: true, data: { averageDaysToStatusChange: result ? Number(result.averageDays.toFixed(1)) : null, samples: result?.samples || 0, sufficientData: Boolean(result), trends } })
 })

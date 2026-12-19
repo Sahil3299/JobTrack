@@ -9,7 +9,11 @@ const { makeCsv } = require('../utils/csv')
 
 function buildFilter(userId, params) {
   const filter = { userId }
-  if (params.search) filter.$or = ['company', 'jobTitle', 'location'].map((field) => ({ [field]: { $regex: String(params.search).trim(), $options: 'i' } }))
+  const search = String(params.search || '').trim()
+  if (search) {
+    const literalSearch = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    filter.$or = ['company', 'jobTitle', 'location'].map((field) => ({ [field]: { $regex: literalSearch, $options: 'i' } }))
+  }
   for (const field of ['status', 'priority', 'employmentType', 'workArrangement']) if (params[field]) filter[field] = params[field]
   if (params.from || params.to) filter.applicationDate = { ...(params.from ? { $gte: new Date(params.from) } : {}), ...(params.to ? { $lte: new Date(`${params.to}T23:59:59.999Z`) } : {}) }
   return filter
@@ -53,8 +57,9 @@ exports.remove = asyncHandler(async (req, res) => {
   res.json({ success: true, message: 'Application and its related records were deleted' })
 })
 exports.exportCsv = asyncHandler(async (req, res) => {
-  const filter = buildFilter(req.user._id, req.query)
-  const applications = await Application.find(filter).sort(sortFor(req.query.sort)).lean()
+  const params = matchedData(req, { locations: ['query'] })
+  const filter = buildFilter(req.user._id, params)
+  const applications = await Application.find(filter).sort(sortFor(params.sort)).lean()
   const headers = [
     ['Company', (a) => a.company], ['Job title', (a) => a.jobTitle], ['Location', (a) => a.location], ['Employment type', (a) => a.employmentType], ['Work arrangement', (a) => a.workArrangement], ['Source', (a) => a.source], ['Application date', (a) => a.applicationDate?.toISOString().slice(0, 10)], ['Status', (a) => a.status], ['Priority', (a) => a.priority], ['Follow-up date', (a) => a.followUpDate?.toISOString().slice(0, 10)], ['Notes', (a) => a.notes]
   ].map(([label, value]) => ({ label, value }))

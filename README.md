@@ -1,69 +1,255 @@
 # JobTrack
 
-JobTrack is a private job-application workspace for tracking opportunities, interview rounds, follow-ups, and progress. It is a MERN application built for the Frigga Cloud Labs internship assessment.
+**Personal Job Application Management System**
 
-## What it includes
+JobTrack is a full-stack MERN application for managing job applications, interview schedules, follow-ups, application status, and job-search analytics in one private workspace.
 
-- HTTP-only JWT cookie authentication with CSRF protection for authenticated writes.
-- Private, ownership-scoped applications with search, filters, pagination, history, CSV export, and safe formula escaping.
-- Interview scheduling, a real-data calendar, dashboard, Kanban board, and analytics.
-- Profile, password, theme, date-format, and timezone preferences.
-- Helmet, restrictive CORS, rate limits, request-size limits, validation, NoSQL-operator stripping, and safe API errors.
+Built for the Frigga Cloud Labs Software Developer Intern technical assessment.
 
-## Stack
+## Problem statement
 
-React 18 + Vite, React Router, React Hook Form/Zod, Recharts, FullCalendar, dnd-kit; Node.js, Express, MongoDB/Mongoose, JWT, bcrypt, express-validator.
+Candidates applying to multiple roles often use spreadsheets, emails, notes, and separate calendars. This makes it difficult to remember application status, recruiter details, interview dates, follow-ups, offers, and rejections.
 
-## Quick start
+JobTrack centralizes these records in an authenticated private workspace.
 
-1. Copy `server/.env.example` to `server/.env` and provide MongoDB Atlas (or local MongoDB) details plus a strong `JWT_SECRET`.
-2. Copy `client/.env.example` to `client/.env` if the API is not at `http://localhost:5000/api`.
-3. In separate terminals run:
+## Objectives
+
+- Maintain a private record of every job application.
+- Support a complete application lifecycle from Applied to Offer Received or Rejected.
+- Schedule and track interviews associated with applications.
+- Provide real dashboard and analytics information.
+- Support calendar, Kanban, CSV export, and activity history.
+- Apply authentication, authorization, validation, CSRF, and data-isolation controls.
+
+## Key features
+
+- User registration, login, logout, and persistent authenticated sessions.
+- Application create, edit, view, delete, search, filtering, sorting, pagination, and CSV export.
+- Eight-column Kanban workflow with drag-and-drop status updates and an editor alternative.
+- Interview scheduling, editing, deletion, status filtering, and date filtering.
+- Monthly, weekly, and daily calendar views using real interview and follow-up data.
+- Dashboard statistics, recent applications, upcoming interviews, follow-ups, and activity.
+- Analytics for application totals, status, employment type, work arrangement, conversion, timing, and offer/rejection trends.
+- Profile management, password change, and persisted theme/date/timezone preferences.
+- Application and interview activity history.
+- Responsive desktop, tablet, and mobile layouts.
+- Loading, empty, retry, success, and validation states.
+
+## Technology stack
+
+| Area | Technology |
+| --- | --- |
+| Frontend | React 18, Vite, React Router, React Hook Form, Zod, Axios |
+| UI | Tailwind-style custom CSS, Lucide React |
+| Analytics and calendar | Recharts, FullCalendar |
+| Kanban | dnd-kit |
+| Backend | Node.js, Express |
+| Database | MongoDB, Mongoose |
+| Authentication | JWT in HTTP-only cookies, bcryptjs, CSRF token |
+| Security | Helmet, CORS, express-rate-limit, express-validator, request-size limits |
+| Testing | Jest, Supertest, Vitest, React Testing Library |
+
+## Architecture
+
+```text
+React/Vite Client
+  -> Axios service
+  -> Express routes
+  -> authentication / CSRF / validation middleware
+  -> controllers
+  -> Mongoose models
+  -> MongoDB
+```
+
+See [Architecture](docs/ARCHITECTURE.md), [API documentation](docs/API_DOCUMENTATION.md), and [database schema](docs/DATABASE_SCHEMA.md).
+
+## Folder structure
+
+```text
+JobTrack/
+  client/
+    src/
+      components/
+      context/
+      hooks/
+      pages/
+      routes/
+      services/
+      styles/
+      utils/
+  server/
+    config/
+    controllers/
+    middleware/
+    models/
+    routes/
+    tests/
+    utils/
+    validators/
+  docs/
+  PROJECT_REPORT.md
+```
+
+## Installation
+
+Prerequisites:
+
+- Node.js 18 or newer
+- npm
+- MongoDB local instance or MongoDB Atlas
+
+```bash
+git clone <repository-url>
+cd JobTrack
+
+cd server
+npm install
+cp .env.example .env
+
+cd ../client
+npm install
+cp .env.example .env
+```
+
+## Environment variables
+
+Server:
+
+| Variable | Purpose |
+| --- | --- |
+| `NODE_ENV` | `development`, `test`, or `production` |
+| `PORT` | Express listening port |
+| `MONGO_URI` | MongoDB connection string |
+| `JWT_SECRET` | Secret used to sign JWT session tokens |
+| `JWT_EXPIRES_IN` | Token lifetime, for example `7d` |
+| `CLIENT_URL` | Comma-separated allowed frontend origins |
+| `CROSS_SITE_COOKIES` | Set `true` for cross-site HTTPS frontend/API cookies |
+
+Client:
+
+| Variable | Purpose |
+| --- | --- |
+| `VITE_API_URL` | API base URL, for example `http://localhost:5000/api` |
+
+Never place MongoDB credentials or `JWT_SECRET` in the client environment.
+
+## Startup
+
+Backend:
 
 ```bash
 cd server
-npm install
 npm run dev
 ```
+
+Frontend:
 
 ```bash
 cd client
-npm install
 npm run dev
 ```
 
-Open the URL Vite reports (normally `http://localhost:5173`).
+Default URLs:
 
-## Commands
-
-```bash
-cd server && npm test
-cd client && npm run build
-```
+- Frontend: `http://localhost:5173`
+- Backend: `http://localhost:5000`
+- Health endpoint: `http://localhost:5000/api/health`
 
 ## API overview
 
-All private endpoints require a valid session cookie. The principal endpoint groups are `/api/auth`, `/api/applications`, `/api/interviews`, `/api/dashboard`, `/api/analytics`, `/api/users`, and `/api/activity`. See [API documentation](docs/API_DOCUMENTATION.md) for endpoint details.
+| Group | Base path |
+| --- | --- |
+| Authentication | `/api/auth` |
+| Applications | `/api/applications` |
+| Interviews | `/api/interviews` |
+| Dashboard | `/api/dashboard` |
+| Analytics | `/api/analytics` |
+| Users/preferences | `/api/users` |
+| Activity | `/api/activity` |
 
-## Architecture and data
+Private endpoints require the authenticated HTTP-only cookie. Authenticated `POST`, `PUT`, and `DELETE` requests require `X-CSRF-Token`. Full request and response documentation is in [API documentation](docs/API_DOCUMENTATION.md).
 
-The Express API owns validation, authentication, authorization, data access, CSV generation, and calculation. The React client is a presentation layer that only sends fields for the current user; it never sends or trusts a user ID. See [architecture](docs/ARCHITECTURE.md) and [database schema](docs/DATABASE_SCHEMA.md).
+## Database overview
+
+- `users`
+- `applications`
+- `interviews`
+- `activities`
+
+Private resource queries include the authenticated `userId`. Application deletion removes associated interviews and application activity records.
+
+## Authentication and security
+
+- bcrypt password hashes
+- JWT sessions in HTTP-only cookies
+- CSRF token validation for state-changing requests
+- Unique normalized email addresses
+- Authentication rate limiting
+- Helmet security headers
+- Configured CORS origins
+- MongoDB operator-shaped request-key stripping
+- Express-validator and Mongoose validation
+- Ownership checks on private resources
+- Formula-injection protection in CSV export
+
+## Testing
+
+Backend:
+
+```bash
+cd server
+npm test
+```
+
+Frontend:
+
+```bash
+cd client
+npm test
+```
+
+Production frontend build:
+
+```bash
+cd client
+npm run build
+```
+
+Actual executed results:
+
+- Backend: 20 tests passed across 2 suites.
+- Frontend: 6 tests passed across 2 suites.
+- Frontend production build completed successfully.
+
+Database-backed integration tests require an isolated MongoDB instance and credentials.
 
 ## Deployment
 
-Deploy the client as a Vite static site and the server as a Node service, then set the exact frontend origin in `CLIENT_URL`. If the sites are on separate HTTPS registrable domains, set `CROSS_SITE_COOKIES=true`; the frontend obtains a short-lived in-memory CSRF value from login/session restoration. Full instructions are in [deployment](docs/DEPLOYMENT.md).
+The repository includes:
 
-## Screenshots
+- [Vercel SPA configuration](client/vercel.json)
+- [Render API configuration](render.yaml)
 
-Capture screenshots after configuring a database and adding representative personal test data:
+Use [Deployment documentation](docs/DEPLOYMENT.md) for environment and cookie configuration.
 
-- Dashboard overview
-- Applications filters and details
-- Kanban pipeline
-- Calendar and interview schedule
+No live deployment was claimed or verified in this repository.
 
 ## Known limitations
 
-- There is no email verification, password reset, avatar upload storage, or external reminder provider.
-- The included automated tests cover API health, unauthenticated access, validation, and safe 404 behavior. Database-backed CRUD tests require a configured isolated MongoDB test database.
-- Calendar events link to existing workflow pages; event creation is intentionally handled through the validated interview form.
+- No email verification, password reset, or two-factor authentication.
+- No avatar file upload storage.
+- No external notification or reminder provider.
+- Database-backed integration testing is environment-dependent.
+- Timezone/date-format preferences are stored but may require broader UI application.
+- No screenshots are included in this documentation package.
+
+## Future improvements
+
+- Database-backed integration and end-to-end test suites.
+- Web or email reminder provider integration.
+- Password reset and optional email verification.
+- Avatar upload with object storage.
+- Global timezone-aware date formatting.
+- Application attachments and richer document management.
+- Saved filter presets and advanced reporting exports.
+

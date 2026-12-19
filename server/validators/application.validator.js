@@ -16,4 +16,15 @@ function applicationRules(update = false) {
 exports.createRules = applicationRules(false)
 exports.updateRules = [param('id').isMongoId().withMessage('Invalid application id'), ...applicationRules(true)]
 exports.idRule = [param('id').isMongoId().withMessage('Invalid application id')]
-exports.listRules = [query('page').optional().isInt({ min: 1, max: 100000 }).toInt(), query('limit').optional().isInt({ min: 1, max: 100 }).toInt(), query('status').optional().isIn(statuses), query('priority').optional().isIn(priorities), query('employmentType').optional().isIn(employmentTypes), query('workArrangement').optional().isIn(arrangements), query('from').optional().isISO8601(), query('to').optional().isISO8601(), query('sort').optional().isIn(['newest', 'oldest', 'company', 'status'])]
+exports.listRules = [
+  query('search').optional({ values: 'falsy' }).isString().trim().isLength({ max: 120 }).withMessage('Search must be 120 characters or fewer'),
+  query('page').optional({ values: 'falsy' }).isInt({ min: 1, max: 100000 }).toInt(),
+  query('limit').optional({ values: 'falsy' }).isInt({ min: 1, max: 100 }).toInt(),
+  query('status').optional({ values: 'falsy' }).isIn(statuses),
+  query('priority').optional({ values: 'falsy' }).isIn(priorities),
+  query('employmentType').optional({ values: 'falsy' }).isIn(employmentTypes),
+  query('workArrangement').optional({ values: 'falsy' }).isIn(arrangements),
+  query('from').optional({ values: 'falsy' }).isISO8601(),
+  query('to').optional({ values: 'falsy' }).isISO8601(),
+  query('sort').optional({ values: 'falsy' }).isIn(['newest', 'oldest', 'company', 'status'])
+]

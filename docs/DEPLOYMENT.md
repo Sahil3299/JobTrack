@@ -1,10 +1,97 @@
 # Deployment
 
-1. Create a MongoDB Atlas database/user with a least-privilege connection string.
-2. Deploy `server/` to a Node host such as Render. Configure `NODE_ENV=production`, `MONGO_URI`, a random 32+ character `JWT_SECRET`, `CLIENT_URL`, and `PORT` supplied by the host.
-3. Deploy `client/` as a Vite static site (Vercel-compatible). Set `VITE_API_URL=https://your-api.example.com/api` during its build.
-4. Set `CLIENT_URL` to the exact deployed frontend origin; do not use `*` with credentials.
-5. When frontend and API are different sites, use HTTPS and set `CROSS_SITE_COOKIES=true`. The server will use `SameSite=None; Secure` cookies and the client uses the CSRF value returned from session restoration.
-6. Visit `/api/health`, register a non-production test user, and exercise a private write after deployment.
+This document describes the configuration for an environment deployment. It does not claim that a live deployment was performed.
 
-Never expose `MONGO_URI` or `JWT_SECRET` in frontend variables.
+## Backend on Render
+
+Use the included `render.yaml` as a starting template.
+
+Required environment variables:
+
+| Variable | Example |
+| --- | --- |
+| `NODE_ENV` | `production` |
+| `MONGO_URI` | MongoDB Atlas connection string |
+| `JWT_SECRET` | Random secret of at least 32 characters |
+| `JWT_EXPIRES_IN` | `7d` |
+| `CLIENT_URL` | `https://jobtrack.example.com` |
+| `CROSS_SITE_COOKIES` | `false` or `true` |
+
+Build command:
+
+```bash
+npm install
+```
+
+Start command:
+
+```bash
+npm start
+```
+
+Health endpoint:
+
+```text
+GET /api/health
+```
+
+## Frontend on Vercel
+
+The `client/vercel.json` SPA rewrite serves `index.html` for React routes.
+
+Set during build:
+
+```text
+VITE_API_URL=https://api.example.com/api
+```
+
+Build commands:
+
+```bash
+cd client
+npm install
+npm run build
+```
+
+Deploy the `client/dist` output or configure the repository's `client` directory.
+
+## MongoDB Atlas
+
+1. Create a database.
+2. Create a least-privilege database user.
+3. Restrict network access to expected deployment hosts.
+4. Store the connection string only in server environment configuration.
+
+## CORS
+
+Set `CLIENT_URL` to exact frontend origins. Multiple origins may be comma-separated.
+
+Do not use unrestricted `*` CORS with credentials.
+
+## Cookies
+
+Same origin or same-site configuration:
+
+```text
+CROSS_SITE_COOKIES=false
+```
+
+Cross-site HTTPS frontend/API:
+
+```text
+CROSS_SITE_COOKIES=true
+```
+
+This uses `SameSite=None; Secure` for authentication and CSRF cookies.
+
+## Production verification checklist
+
+- `/api/health` returns 200.
+- Register and login work.
+- `/api/auth/me` restores the session.
+- Protected pages do not accept other-user IDs.
+- Logout clears cookies.
+- No secrets appear in browser bundles.
+- Frontend routes refresh without 404.
+- CSV export downloads in the authenticated user's browser.
+

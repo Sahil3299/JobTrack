@@ -1,15 +1,88 @@
 # Architecture
 
-## Client
+## System context
 
-React uses route-level workspace pages, an `AuthContext` for session restoration, a `ThemeContext`, focused services for HTTP access, and reusable forms, dialogs, status badges, loading, empty, and error states. Authentication is never stored in localStorage. The browser carries an HTTP-only session cookie and holds the CSRF value only in memory after login or `/auth/me`.
+JobTrack is a browser SPA and a REST API backed by MongoDB. It is not a public job board and does not share users' private records.
 
-## API
+```text
+[ React SPA ]
+     |
+     | HTTPS / HTTP cookie / JSON
+     v
+[ Express API ]
+  - Helmet
+  - CORS
+  - sanitization
+  - rate limiting
+  - auth / CSRF
+  - validation
+  - controllers
+     |
+     v
+[ Mongoose ]
+     |
+     v
+[ MongoDB ]
+```
 
-Express routes delegate to controllers. Middleware layers apply Helmet, CORS, JSON-size limits, sanitization, rate limits, authentication, CSRF checks, validation, 404 handling, and safe errors. Controllers use `req.user` for all private resource queries; a client-supplied user ID is ignored.
+## Frontend structure
 
-## Data flow
+- `pages/`: route-level dashboard and feature screens.
+- `components/`: reusable layout, forms, dialogs, loading, empty, and status components.
+- `services/`: Axios and endpoint wrappers.
+- `context/`: authentication and theme state.
+- `routes/`: public and protected route guards.
+- `hooks/`: auth and debouncing helpers.
+- `utils/`: constants and date helpers.
 
-`React page → service → Express route → auth/validation → controller → Mongoose → MongoDB`
+Major routes are lazy-loaded with React `lazy` and `Suspense`.
 
-Application deletion cascades to its interviews and application-scoped activities. A user-level deletion activity is retained.
+## Backend structure
+
+- `routes/`: HTTP route declarations.
+- `controllers/`: request handling and response formation.
+- `validators/`: express-validator rules.
+- `middleware/`: auth, CSRF, validation, sanitization, rate limiting, and errors.
+- `models/`: Mongoose schemas.
+- `utils/`: activity, CSV, cookies, API errors, and async handling.
+
+## Request flow
+
+```text
+React service
+  -> Axios
+  -> Express route
+  -> auth / CSRF middleware
+  -> express-validator
+  -> controller
+  -> Mongoose
+  -> MongoDB
+  -> JSON response
+```
+
+## Ownership model
+
+The user identity is obtained from the verified JWT in `requireAuth`. Resource controllers use `req.user._id`. The frontend does not send or determine a user ID.
+
+Examples:
+
+```javascript
+Application.findOne({ _id: req.params.id, userId: req.user._id })
+Interview.find({ applicationId: application._id, userId: req.user._id })
+Activity.find({ userId: req.user._id })
+```
+
+## Data relationships
+
+```text
+User
+  1:* Application
+  1:* Interview
+Application
+  1:* Interview
+  1:* Activity
+Interview
+  1:* Activity
+```
+
+Application deletion removes associated interviews and application activity records.
