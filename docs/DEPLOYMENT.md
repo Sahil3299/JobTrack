@@ -64,7 +64,9 @@ Deploy the `client/dist` output or configure the repository's `client` directory
 
 ## CORS
 
-Set `CLIENT_URL` to exact frontend origins. Multiple origins may be comma-separated.
+Set `CLIENT_URL` to the exact deployed frontend origin, such as
+`https://jobtrack-frontend-gules.vercel.app` (no trailing slash). Multiple origins
+may be comma-separated.
 
 Do not use unrestricted `*` CORS with credentials.
 
@@ -82,7 +84,10 @@ Cross-site HTTPS frontend/API:
 CROSS_SITE_COOKIES=true
 ```
 
-This uses `SameSite=None; Secure` for authentication and CSRF cookies.
+The Render blueprint enables this setting. It uses `SameSite=None; Secure` for
+authentication and CSRF cookies, which allows the browser to send the session
+cookie from a Vercel frontend to a Render API. After changing these settings,
+redeploy or restart the API, clear the site's cookies, and sign in again.
 
 ## Production verification checklist
 

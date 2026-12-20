@@ -17,3 +17,5 @@ services:
         value: 7d
       - key: CLIENT_URL
         sync: false
+      - key: CROSS_SITE_COOKIES
+        value: true

@@ -1,7 +1,12 @@
 import axios from 'axios'
 
+export function normalizeApiBaseUrl(url) {
+  const baseUrl = url.replace(/\/+$/, '')
+  return `${baseUrl.replace(/\/api$/i, '')}/api`
+}
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
+  baseURL: normalizeApiBaseUrl(import.meta.env.VITE_API_URL || 'http://localhost:5000/api'),
   withCredentials: true
 })
 

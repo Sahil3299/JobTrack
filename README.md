@@ -129,7 +129,7 @@ Client:
 
 | Variable | Purpose |
 | --- | --- |
-| `VITE_API_URL` | API base URL, for example `http://localhost:5000/api` |
+| `VITE_API_URL` | Backend origin or API base URL, for example `https://your-api.onrender.com` or `http://localhost:5000/api`; the client appends `/api` when needed |
 
 Never place MongoDB credentials or `JWT_SECRET` in the client environment.
 
